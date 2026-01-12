@@ -2,7 +2,7 @@
 
 A production-ready **Model Context Protocol (MCP) server** for AI-driven storage observability and Root Cause Analysis (RCA).
 
-> 📖 **Want to use this in Cursor?** See [CURSOR_SETUP.md](CURSOR_SETUP.md) for configuration instructions.
+> 📖 **Want to use this in Cursor?** See [CURSOR_SETUP.md](CURSOR_SETUP.md) for detailed configuration instructions or [QUICK_START_CURSOR.md](QUICK_START_CURSOR.md) for quick setup.
 
 ## Overview
 
