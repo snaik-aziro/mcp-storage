@@ -13,10 +13,49 @@ This guide explains how to configure the Storage MCP server in Cursor IDE settin
 
 ## Prerequisites
 
-1. ✅ Storage MCP server is set up and working
-2. ✅ Virtual environment is created and dependencies installed
-3. ✅ Cursor IDE is installed
-4. ✅ Git repository cloned (or code available locally)
+1. ✅ Cursor IDE is installed
+2. ✅ Git is installed
+3. ✅ Python 3.8+ is installed
+
+## Step 0: Clone and Setup Repository
+
+Before configuring Cursor, you need to clone the repository and set it up:
+
+### Clone the Repository
+
+```bash
+# Clone the repository
+git clone https://github.com/snaik-aziro/mcp-storage.git
+
+# Navigate to the repository
+cd mcp-storage
+```
+
+### Setup Virtual Environment
+
+```bash
+# Create virtual environment
+python3 -m venv venv
+
+# Activate virtual environment
+# On macOS/Linux:
+source venv/bin/activate
+# On Windows:
+# venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### Verify Setup
+
+```bash
+# Test the server (should wait for input - this is normal)
+python app.py
+# Press Ctrl+C to exit
+```
+
+Now you're ready to configure Cursor! 🚀
 
 ## Quick Setup (3 Steps)
 
@@ -47,18 +86,39 @@ You should see:
 
 Click **"Edit in settings.json"** or find the JSON settings file, then add:
 
+**Replace `~/mcp-storage` with the actual path where you cloned the repository.**
+
 ```json
 {
   "mcpServers": {
     "storage-mcp": {
-      "command": "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/venv/bin/python",
+      "command": "~/mcp-storage/venv/bin/python",
       "args": [
-        "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/app.py"
+        "~/mcp-storage/app.py"
       ]
     }
   }
 }
 ```
+
+**Or use absolute path** (recommended):
+
+```json
+{
+  "mcpServers": {
+    "storage-mcp": {
+      "command": "/path/to/mcp-storage/venv/bin/python",
+      "args": [
+        "/path/to/mcp-storage/app.py"
+      ]
+    }
+  }
+}
+```
+
+**Example paths:**
+- **macOS/Linux**: `/Users/username/mcp-storage/venv/bin/python`
+- **Windows**: `C:\Users\username\mcp-storage\venv\Scripts\python.exe`
 
 **Save the settings file** (`Cmd + S` or `Ctrl + S`)
 
@@ -100,67 +160,88 @@ Click **"Edit in settings.json"** or find the JSON settings file, then add:
 
 Add the following configuration to your Cursor MCP settings:
 
-#### Option A: JSON Configuration (Recommended)
+#### Option A: Using Virtual Environment (Recommended)
 
-If Cursor uses a JSON config file (usually `settings.json` or `mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "storage-mcp": {
-      "command": "python",
-      "args": [
-        "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/app.py"
-      ],
-      "env": {
-        "PYTHONPATH": "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage"
-      }
-    }
-  }
-}
-```
-
-#### Option B: Using Virtual Environment
-
-If you want to use the virtual environment (recommended):
+**Replace `/path/to/mcp-storage` with your actual repository path:**
 
 ```json
 {
   "mcpServers": {
     "storage-mcp": {
-      "command": "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/venv/bin/python",
+      "command": "/path/to/mcp-storage/venv/bin/python",
       "args": [
-        "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/app.py"
+        "/path/to/mcp-storage/app.py"
       ]
     }
   }
 }
 ```
 
-#### Option C: Shell Script Wrapper (Most Reliable)
-
-Create a wrapper script for better reliability:
-
-1. **Create wrapper script** (`run_storage_mcp.sh`):
-
-```bash
-#!/bin/bash
-cd /Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage
-source venv/bin/activate
-python app.py
-```
-
-2. **Make it executable**:
-```bash
-chmod +x run_storage_mcp.sh
-```
-
-3. **Configure in Cursor**:
+**macOS/Linux example:**
 ```json
 {
   "mcpServers": {
     "storage-mcp": {
-      "command": "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/run_storage_mcp.sh"
+      "command": "/Users/username/mcp-storage/venv/bin/python",
+      "args": [
+        "/Users/username/mcp-storage/app.py"
+      ]
+    }
+  }
+}
+```
+
+**Windows example:**
+```json
+{
+  "mcpServers": {
+    "storage-mcp": {
+      "command": "C:\\Users\\username\\mcp-storage\\venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\username\\mcp-storage\\app.py"
+      ]
+    }
+  }
+}
+```
+
+#### Option B: Shell Script Wrapper (Most Reliable)
+
+The repository includes a wrapper script. Use it like this:
+
+```json
+{
+  "mcpServers": {
+    "storage-mcp": {
+      "command": "/bin/bash",
+      "args": [
+        "/path/to/mcp-storage/run_storage_mcp.sh"
+      ]
+    }
+  }
+}
+```
+
+**Make sure the script is executable:**
+```bash
+chmod +x /path/to/mcp-storage/run_storage_mcp.sh
+```
+
+#### Option C: Using Python with PYTHONPATH
+
+If you prefer not to use a virtual environment:
+
+```json
+{
+  "mcpServers": {
+    "storage-mcp": {
+      "command": "python3",
+      "args": [
+        "/path/to/mcp-storage/app.py"
+      ],
+      "env": {
+        "PYTHONPATH": "/path/to/mcp-storage"
+      }
     }
   }
 }
@@ -168,8 +249,18 @@ chmod +x run_storage_mcp.sh
 
 ### Step 4: Verify Configuration
 
-1. **Restart Cursor** to load the new MCP server configuration
-2. **Check MCP Status**:
+1. **Get your repository path**:
+   ```bash
+   # In the mcp-storage directory, run:
+   pwd
+   # Copy this path for use in Cursor settings
+   ```
+
+2. **Update Cursor settings** with the actual path from above
+
+3. **Restart Cursor** to load the new MCP server configuration
+
+4. **Check MCP Status**:
    - Look for MCP server status indicator in Cursor
    - Check if "storage-mcp" appears in the MCP servers list
    - Verify it shows as "Connected" or "Running"
@@ -262,7 +353,7 @@ Once configured, you can use the Storage MCP tools in Cursor's AI chat:
 
 1. **Verify dependencies installed**:
    ```bash
-   cd mcp_storage
+   cd ~/mcp-storage  # or your repository path
    source venv/bin/activate
    pip list | grep -E "mcp|psutil"
    ```
@@ -283,7 +374,14 @@ Once configured, you can use the Storage MCP tools in Cursor's AI chat:
 
 **Solutions**:
 
-1. **Test server manually** (see above)
+1. **Test server manually**:
+   ```bash
+   cd ~/mcp-storage
+   source venv/bin/activate
+   python app.py
+   ```
+   (Should wait for input - this is normal)
+
 2. **Check for blocking operations**: Some tools wait for intervals
 3. **Verify stdio communication**: Server should read from stdin, write to stdout
 4. **Check for errors in tool execution**: Review tool code for issues
@@ -317,9 +415,15 @@ Once configured, you can use the Storage MCP tools in Cursor's AI chat:
 **Solutions**:
 
 1. **Use absolute paths** in configuration (not relative)
-2. **Verify paths exist**:
+2. **Get your repository path**:
    ```bash
-   ls -la /Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/app.py
+   cd ~/mcp-storage  # or wherever you cloned it
+   pwd  # Use this path in Cursor settings
+   ```
+3. **Verify paths exist**:
+   ```bash
+   ls -la ~/mcp-storage/app.py
+   ls -la ~/mcp-storage/venv/bin/python
    ```
 
 3. **Use wrapper script** for better path handling
@@ -680,56 +784,66 @@ Cursor may show:
 
 ## Common Configuration Formats
 
-### Format 1: Direct Python (Simple)
+### Format 1: Virtual Environment (Recommended)
+
+**Replace `/path/to/mcp-storage` with your cloned repository path:**
 
 ```json
 {
   "mcpServers": {
     "storage-mcp": {
-      "command": "python",
-      "args": ["/full/path/to/app.py"]
+      "command": "/path/to/mcp-storage/venv/bin/python",
+      "args": ["/path/to/mcp-storage/app.py"]
     }
   }
 }
 ```
 
-### Format 2: Virtual Environment (Recommended)
+### Format 2: Wrapper Script (Most Reliable)
 
-```json
-{
-  "mcpServers": {
-    "storage-mcp": {
-      "command": "/full/path/to/venv/bin/python",
-      "args": ["/full/path/to/app.py"]
-    }
-  }
-}
-```
-
-### Format 3: Wrapper Script (Most Reliable)
+**Uses the included `run_storage_mcp.sh` script:**
 
 ```json
 {
   "mcpServers": {
     "storage-mcp": {
       "command": "/bin/bash",
-      "args": ["/full/path/to/run_storage_mcp.sh"]
+      "args": ["/path/to/mcp-storage/run_storage_mcp.sh"]
     }
   }
 }
 ```
 
-### Format 4: With Environment Variables
+### Format 3: Direct Python (Simple)
+
+**Requires dependencies installed globally:**
 
 ```json
 {
   "mcpServers": {
     "storage-mcp": {
-      "command": "python",
-      "args": ["/full/path/to/app.py"],
+      "command": "python3",
+      "args": ["/path/to/mcp-storage/app.py"],
       "env": {
-        "PYTHONPATH": "/full/path/to/mcp_storage"
+        "PYTHONPATH": "/path/to/mcp-storage"
       }
+    }
+  }
+}
+```
+
+### Format 4: Windows Path Format
+
+**For Windows users:**
+
+```json
+{
+  "mcpServers": {
+    "storage-mcp": {
+      "command": "C:\\Users\\username\\mcp-storage\\venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\username\\mcp-storage\\app.py"
+      ]
     }
   }
 }
@@ -745,7 +859,7 @@ If you encounter issues:
 
 2. **Verify the MCP server runs manually**:
    ```bash
-   cd mcp_storage
+   cd ~/mcp-storage  # or your repository path
    source venv/bin/activate
    python app.py
    ```

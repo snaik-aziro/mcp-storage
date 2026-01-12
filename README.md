@@ -59,25 +59,56 @@ storage-mcp/
 ### Prerequisites
 
 - Python 3.8 or higher
+- Git (to clone the repository)
 - Virtual environment (recommended)
 
 ### Setup Steps
 
-1. **Create and activate virtual environment:**
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/snaik-aziro/mcp-storage.git
+   cd mcp-storage
+   ```
+
+2. **Create and activate virtual environment:**
    ```bash
    python3 -m venv venv
    source venv/bin/activate  # On Windows: venv\Scripts\activate
    ```
 
-2. **Install dependencies:**
+3. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Verify installation:**
+4. **Verify installation:**
    ```bash
    python -c "import mcp, psutil; print('Installation successful!')"
    ```
+
+5. **Get your repository path** (needed for Cursor configuration):
+   ```bash
+   pwd  # Copy this path - you'll need it for Cursor settings
+   ```
+
+### Configure in Cursor
+
+After installation, see [CURSOR_SETUP.md](CURSOR_SETUP.md) for detailed instructions on configuring the MCP server in Cursor IDE.
+
+**Quick configuration** (replace `/path/to/mcp-storage` with your actual repository path from `pwd`):
+
+```json
+{
+  "mcpServers": {
+    "storage-mcp": {
+      "command": "/path/to/mcp-storage/venv/bin/python",
+      "args": [
+        "/path/to/mcp-storage/app.py"
+      ]
+    }
+  }
+}
+```
 
 ## Running the MCP Server
 
