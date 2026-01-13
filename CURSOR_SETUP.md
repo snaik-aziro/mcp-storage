@@ -732,7 +732,13 @@ Look for the button/link to edit JSON directly.
 
 ### 4. Add Configuration
 
-Your `settings.json` should look like this:
+**First, get your repository path:**
+```bash
+cd ~/mcp-storage  # or wherever you cloned it
+pwd  # Copy this path
+```
+
+Your `settings.json` should look like this (replace `/path/to/mcp-storage` with your actual path):
 
 ```json
 {
@@ -740,9 +746,23 @@ Your `settings.json` should look like this:
   
   "mcpServers": {
     "storage-mcp": {
-      "command": "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/venv/bin/python",
+      "command": "/path/to/mcp-storage/venv/bin/python",
       "args": [
-        "/Users/sagar.naik/Desktop/projects/sample-kubernetes-app-for-rca/gsheet_auto/mcp_storage/app.py"
+        "/path/to/mcp-storage/app.py"
+      ]
+    }
+  }
+}
+```
+
+**Example with actual path:**
+```json
+{
+  "mcpServers": {
+    "storage-mcp": {
+      "command": "/Users/john/mcp-storage/venv/bin/python",
+      "args": [
+        "/Users/john/mcp-storage/app.py"
       ]
     }
   }

@@ -1,6 +1,6 @@
 """
-Storage MCP Server - Main Application
-Production-ready MCP server for AI-driven storage observability and RCA.
+Storage & Kubernetes MCP Server - Main Application
+Production-ready MCP server for AI-driven storage observability, RCA, and Kubernetes cluster management.
 """
 
 import asyncio
@@ -9,7 +9,7 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from mcp.types import Tool, TextContent
 
-# Import tools
+# Import storage tools
 from tools.capacity import get_disk_capacity
 from tools.iops import get_disk_iops
 from tools.latency import get_disk_latency
@@ -22,6 +22,15 @@ from tools.disk_health import get_disk_health
 from tools.storage_trends import get_storage_trends
 from tools.cleanup_recommendations import get_cleanup_recommendations
 
+# Import Kubernetes tools
+from tools.kubernetes_pods import list_pods, get_pod_status
+from tools.kubernetes_nodes import list_nodes, get_node_status
+from tools.kubernetes_namespaces import list_namespaces
+from tools.kubernetes_resources import get_resource_usage
+from tools.kubernetes_logs import get_pod_logs
+from tools.kubernetes_events import get_events
+from tools.kubernetes_health import get_cluster_health
+
 # Initialize MCP server
 server = Server("storage-mcp")
 
@@ -29,7 +38,7 @@ server = Server("storage-mcp")
 @server.list_tools()
 async def list_tools() -> list[Tool]:
     """
-    List all available storage monitoring tools.
+    List all available storage monitoring and Kubernetes tools.
     """
     return [
         Tool(
@@ -234,6 +243,169 @@ async def list_tools() -> list[Tool]:
                     }
                 }
             }
+        ),
+        # Kubernetes Tools
+        Tool(
+            name="list_pods",
+            description=(
+                "List all pods in the cluster or a specific namespace. "
+                "Returns pod information including name, namespace, status, node, age, and readiness."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "namespace": {
+                        "type": "string",
+                        "description": "Optional namespace to filter pods. If not provided, lists all namespaces."
+                    }
+                }
+            }
+        ),
+        Tool(
+            name="get_pod_status",
+            description=(
+                "Get detailed status of a specific pod. "
+                "Returns pod phase, container statuses, conditions, and node information."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "pod_name": {
+                        "type": "string",
+                        "description": "Name of the pod"
+                    },
+                    "namespace": {
+                        "type": "string",
+                        "description": "Namespace of the pod (default: 'default')",
+                        "default": "default"
+                    }
+                },
+                "required": ["pod_name"]
+            }
+        ),
+        Tool(
+            name="list_nodes",
+            description=(
+                "List all nodes in the cluster. "
+                "Returns node information including name, status, roles, version, and resource capacity."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {}
+            }
+        ),
+        Tool(
+            name="get_node_status",
+            description=(
+                "Get detailed status of a specific node. "
+                "Returns node status, conditions, resources, and pods running on the node."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "node_name": {
+                        "type": "string",
+                        "description": "Name of the node"
+                    }
+                },
+                "required": ["node_name"]
+            }
+        ),
+        Tool(
+            name="list_namespaces",
+            description=(
+                "List all namespaces in the cluster. "
+                "Returns namespace information including name, status, age, and pod count."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {}
+            }
+        ),
+        Tool(
+            name="get_resource_usage",
+            description=(
+                "Get CPU and memory usage for pods or nodes. "
+                "Requires metrics-server to be installed. Returns resource usage metrics."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "resource_type": {
+                        "type": "string",
+                        "description": "Type of resource ('pods' or 'nodes')",
+                        "default": "pods",
+                        "enum": ["pods", "nodes"]
+                    },
+                    "namespace": {
+                        "type": "string",
+                        "description": "Optional namespace to filter pods. If not provided, gets all namespaces."
+                    }
+                }
+            }
+        ),
+        Tool(
+            name="get_pod_logs",
+            description=(
+                "Get logs from a pod. "
+                "Returns recent log lines from a specific pod container."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "pod_name": {
+                        "type": "string",
+                        "description": "Name of the pod"
+                    },
+                    "namespace": {
+                        "type": "string",
+                        "description": "Namespace of the pod (default: 'default')",
+                        "default": "default"
+                    },
+                    "container": {
+                        "type": "string",
+                        "description": "Optional container name (if pod has multiple containers)"
+                    },
+                    "tail_lines": {
+                        "type": "integer",
+                        "description": "Number of lines to retrieve from the end (default: 100)",
+                        "default": 100
+                    }
+                },
+                "required": ["pod_name"]
+            }
+        ),
+        Tool(
+            name="get_events",
+            description=(
+                "Get Kubernetes events. "
+                "Returns recent events including type, reason, message, and involved objects."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "namespace": {
+                        "type": "string",
+                        "description": "Optional namespace to filter events. If not provided, gets all namespaces."
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "Maximum number of events to return (default: 50)",
+                        "default": 50
+                    }
+                }
+            }
+        ),
+        Tool(
+            name="get_cluster_health",
+            description=(
+                "Get overall cluster health status. "
+                "Returns cluster status (HEALTHY, WARNING, CRITICAL), node and pod summaries, and identified issues."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {}
+            }
         )
     ]
 
@@ -300,6 +472,55 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             mount_point = arguments.get("mount_point", "/")
             analyze_depth = arguments.get("analyze_depth", 2)
             result = get_cleanup_recommendations(mount_point, analyze_depth)
+            return [TextContent(type="text", text=result)]
+        
+        # Kubernetes Tools
+        elif name == "list_pods":
+            namespace = arguments.get("namespace")
+            result = list_pods(namespace)
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "get_pod_status":
+            pod_name = arguments.get("pod_name")
+            namespace = arguments.get("namespace", "default")
+            result = get_pod_status(pod_name, namespace)
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "list_nodes":
+            result = list_nodes()
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "get_node_status":
+            node_name = arguments.get("node_name")
+            result = get_node_status(node_name)
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "list_namespaces":
+            result = list_namespaces()
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "get_resource_usage":
+            resource_type = arguments.get("resource_type", "pods")
+            namespace = arguments.get("namespace")
+            result = get_resource_usage(resource_type, namespace)
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "get_pod_logs":
+            pod_name = arguments.get("pod_name")
+            namespace = arguments.get("namespace", "default")
+            container = arguments.get("container")
+            tail_lines = arguments.get("tail_lines", 100)
+            result = get_pod_logs(pod_name, namespace, container, tail_lines)
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "get_events":
+            namespace = arguments.get("namespace")
+            limit = arguments.get("limit", 50)
+            result = get_events(namespace, limit)
+            return [TextContent(type="text", text=result)]
+        
+        elif name == "get_cluster_health":
+            result = get_cluster_health()
             return [TextContent(type="text", text=result)]
         
         else:
